@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Mero Pyari Bunu — Happy New Year 2027 ✨</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #26143d 0%, #10081f 55%, #06030d 100%);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    .font-serif-warm {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Fullscreen canvas for stars, sky lanterns, and fireworks */
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Stage transitions */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95) translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Glassmorphism card */
+    .glass {
+      background: rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 214, 153, 0.2);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glow-gold {
+      text-shadow: 0 0 24px rgba(255, 204, 112, 0.55), 0 0 48px rgba(255, 130, 175, 0.3);
+    }
+
+    /* Primary golden-rose button */
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd166 0%, #ff8fab 100%);
+      color: #1c0b2e;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(255, 143, 171, 0.35);
+      transition: transform 0.18s ease, opacity 0.3s ease;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.95);
+    }
+
+    /* Floating lantern animation */
+    .floating {
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* Hold to unlock circular ring */
+    .hold-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      margin: 0 auto;
+    }
+
+    .hold-ring {
+      transform: rotate(-90deg);
+    }
+
+    .hold-btn {
+      position: absolute;
+      inset: 14px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(255,209,102,0.2), rgba(255,143,171,0.2));
+      border: 1px solid rgba(255, 214, 153, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    .hold-btn.pressing {
+      transform: scale(0.92);
+      background: linear-gradient(145deg, rgba(255,209,102,0.38), rgba(255,143,171,0.38));
+    }
+
+    /* Typewriter blinking cursor */
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: #ffd166;
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Scrollable letter area for smaller screens */
+    .letter-scroll {
+      max-height: 46dvh;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .letter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Music: upload your chosen mp3 as song.mp3 (all lowercase) -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Canvas Layer: Stars, Sky Lanterns & Fireworks -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Top-Right Music Toggle Button -->
+  <button id="musicBtn" onclick="toggleMusic()" class="fixed top-4 right-4 z-50 glass px-3.5 py-1.5 rounded-full text-xs flex items-center gap-1.5 text-amber-200 cursor-pointer">
+    <span id="musicIcon">🔇</span><span id="musicText">Music</span>
+  </button>
+
+  <!-- STAGE 1: Soft Intro -->
+  <div id="stage1" class="stage active">
+    <div class="glass rounded-[28px] p-8 max-w-sm w-full">
+      <div class="text-5xl mb-4 floating">🏮</div>
+      <p class="text-[11px] uppercase tracking-[0.28em] text-amber-300/90 font-semibold mb-2">A Little Letter For 2027</p>
+      <h1 class="font-serif-warm text-4xl font-bold glow-gold mb-3">Kinjal,</h1>
+      <p class="text-sm text-purple-100/80 leading-relaxed mb-7">
+        Everyone calls you by your name, but to me you will always be <span class="text-amber-300 font-semibold">Mero Pyari Bunu</span>.<br/>
+        Your dai made this little corner of the internet just for you.
+      </p>
+      <button onclick="startExperience()" class="btn-gold w-full py-3.5 rounded-2xl text-sm tracking-wide cursor-pointer">
+        Come Inside, Bunu 💛
+      </button>
+    </div>
+  </div>
+
+  <!-- STAGE 2: Hold Heart to Unlock -->
+  <div id="stage2" class="stage">
+    <div class="glass rounded-[28px] p-8 max-w-sm w-full">
+      <p class="text-[11px] uppercase tracking-[0.24em] text-pink-300/90 mb-2">Before 2027 Begins</p>
+      <h2 class="font-serif-warm text-3xl font-semibold mb-2">Hold Your Heart Here</h2>
+      <p id="holdStatus" class="text-xs text-purple-200/75 mb-7">Press and hold the glowing heart for 2 seconds...</p>
+
+      <div class="hold-wrap mb-4">
+        <svg class="hold-ring" width="132" height="132">
+          <circle cx="66" cy="66" r="58" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none" />
+          <circle id="progressCircle" cx="66" cy="66" r="58" stroke="url(#grad)" stroke-width="6" fill="none"
+            stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42" />
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#ff8fab" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div id="holdBtn" class="hold-btn"
+          onmousedown="startHold()" onmouseup="endHold()" onmouseleave="endHold()"
+          ontouchstart="startHold(event)" ontouchend="endHold(event)" ontouchcancel="endHold(event)">
+          <span class="text-3xl">💛</span>
+          <span class="text-[10px] uppercase tracking-widest text-amber-200 mt-1">Hold</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: 3 Promises for You -->
+  <div id="stage3" class="stage">
+    <div class="glass rounded-[28px] p-7 max-w-sm w-full">
+      <p class="text-[11px] uppercase tracking-[0.22em] text-amber-300 mb-1">Tap Each Lantern</p>
+      <h2 class="font-serif-warm text-3xl italic font-semibold mb-5">3 Promises for You</h2>
+
+      <div class="space-y-3 text-left mb-6">
+        <button onclick="openPromise(this, 'Even when we tease each other or disagree, you are the most precious part of my life. I will always protect your smile.')"
+          class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition flex items-center justify-between text-sm cursor-pointer">
+          <span>🏮 Promise One</span>
+          <span class="text-amber-300 text-xs">Open</span>
+        </button>
+        <button onclick="openPromise(this, 'Whenever the world feels heavy or someone makes you cry in 2027, remember you never have to face it alone. Your dai is always one call away.')"
+          class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition flex items-center justify-between text-sm cursor-pointer">
+          <span>🏮 Promise Two</span>
+          <span class="text-amber-300 text-xs">Open</span>
+        </button>
+        <button onclick="openPromise(this, 'No matter how old we get or how busy life becomes, you will always be my little sister—Mero Pyari Bunu.')"
+          class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition flex items-center justify-between text-sm cursor-pointer">
+          <span>🏮 Promise Three</span>
+          <span class="text-amber-300 text-xs">Open</span>
+        </button>
+      </div>
+
+      <button id="toLetterBtn" onclick="goToStage(4)" class="btn-gold w-full py-3.5 rounded-2xl text-xs opacity-40 pointer-events-none cursor-pointer">
+        Open All 3 Promises to Read My Letter ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- STAGE 4: Warm Emotional Letter (Typewriter) -->
+  <div id="stage4" class="stage">
+    <div class="glass rounded-[28px] p-7 max-w-sm w-full border-amber-300/30">
+      <p class="text-[11px] uppercase tracking-[0.26em] text-amber-300 mb-1">From The Heart</p>
+      <h2 class="font-serif-warm text-3xl italic glow-gold mb-4">Dear Mero Pyari Bunu,</h2>
+
+      <div class="letter-scroll text-left bg-black/20 border border-white/10 rounded-2xl p-4 mb-5">
+        <p id="letterText" class="text-[13.5px] leading-7 text-purple-50/90 font-normal"></p>
+      </div>
+
+      <button id="toFinaleBtn" onclick="goToStage(5)" class="btn-gold w-full py-3.5 rounded-2xl text-sm opacity-40 pointer-events-none cursor-pointer">
+        Light Up 2027 🎆
+      </button>
+    </div>
+  </div>
+
+  <!-- STAGE 5: Grand Fireworks Finale -->
+  <div id="stage5" class="stage">
+    <div class="glass rounded-[30px] p-8 max-w-sm w-full border-amber-300/40">
+      <div class="text-4xl mb-2">🎆</div>
+      <p class="text-[11px] uppercase tracking-[0.28em] text-amber-300 font-semibold mb-1">Happy New Year</p>
+      <h1 class="font-serif-warm text-6xl font-bold glow-gold leading-none mb-2">2027</h1>
+      <h2 class="font-serif-warm text-2xl italic text-pink-200 mb-4">Happy New Year, Kinjal — Mero Pyari Bunu 💛</h2>
+      <p class="text-xs text-purple-100/85 leading-relaxed mb-6">
+        May your sky always be full of soft light, your heart always be peaceful, and your dreams come true one by one.
+      </p>
+      <div class="text-xs text-amber-200/90 italic mb-6">Forever proud of you — Your Dai ❤️</div>
+      <div class="flex gap-2">
+        <button onclick="launchFirework(); launchFirework();" class="btn-gold flex-1 py-3 rounded-xl text-xs cursor-pointer">
+          More Fireworks 🎇
+        </button>
+        <button onclick="resetAll()" class="glass px-4 py-3 rounded-xl text-xs text-purple-100 cursor-pointer">
+          Replay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicText = document.getElementById('musicText');
+    let isPlaying = false;
+
+    // Toggle background song on/off
+    function toggleMusic() {
+      if (isPlaying) {
+        bgMusic.pause();
+        musicIcon.textContent = '🔇';
+        musicText.textContent = 'Muted';
+      } else {
+        bgMusic.play().catch(() => {});
+        musicIcon.textContent = '🎵';
+        musicText.textContent = 'Playing';
+      }
+      isPlaying = !isPlaying;
+    }
+
+    // Unlock audio on first button tap and move to Stage 2
+    function startExperience() {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicIcon.textContent = '🎵';
+        musicText.textContent = 'Playing';
+      }).catch(() => {});
+      goToStage(2);
+    }
+
+    // Transition between stages 1–5
+    function goToStage(n) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById('stage' + n).classList.add('active');
+      if (n === 4) startTypewriter();
+      if (n === 5) {
+        autoFireworks = true;
+        launchFirework();
+        setTimeout(launchFirework, 450);
+      } else {
+        autoFireworks = false;
+      }
+    }
+
+    // Stage 2: Hold-to-unlock circular progress ring
+    let holdTimer = null;
+    let holdProgress = 0;
+    const circumference = 364.42;
+    const circle = document.getElementById('progressCircle');
+    const holdBtn = document.getElementById('holdBtn');
+    const holdStatus = document.getElementById('holdStatus');
+
+    function startHold(e) {
+      if (e) e.preventDefault();
+      if (holdProgress >= 100) return;
+      holdBtn.classList.add('pressing');
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        holdProgress += 2.5;
+        circle.style.strokeDashoffset = circumference - (holdProgress / 100) * circumference;
+        if (holdProgress >= 100) {
+          clearInterval(holdTimer);
+          holdBtn.classList.remove('pressing');
+          holdStatus.textContent = "Unlocked with love 💛";
+          spawnSparkles(W / 2, H / 2, 34);
+          setTimeout(() => goToStage(3), 450);
+        }
+      }, 45);
+    }
+
+    function endHold(e) {
+      if (e) e.preventDefault();
+      if (holdProgress >= 100) return;
+      holdBtn.classList.remove('pressing');
+      clearInterval(holdTimer);
+      holdProgress = 0;
+      circle.style.strokeDashoffset = circumference;
+    }
+
+    // Stage 3: Tappable promise cards
+    let openedPromises = 0;
+    function openPromise(btn, msg) {
+      if (btn.dataset.opened) return;
+      btn.dataset.opened = "true";
+      btn.className = "w-full p-4 rounded-2xl bg-amber-300/15 border border-amber-300/40 text-xs leading-relaxed text-amber-50 text-left transition";
+      btn.textContent = msg;
+      openedPromises++;
+      spawnSparkles(W / 2, H / 2, 16);
+
+      if (openedPromises >= 3) {
+        const nextBtn = document.getElementById('toLetterBtn');
+        nextBtn.textContent = "Read My Letter for You 💌";
+        nextBtn.classList.remove('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    // Stage 4: Warm emotional typewriter letter
+    const fullLetter = `As 2027 begins, I just want to pause and tell you how truly grateful I am to have you as my sister.\n\nSometimes I might not say it out loud, and sometimes I might just joke around or tease you—but behind all of that, you mean more to me than words can ever explain. Watching you grow, smile, and handle life with such a pure heart makes me so proud to be your dai.\n\nIn this new year, I pray that you never doubt your worth, that you stay safe and healthy, and that every dream you quietly carry in your heart finds its way to you. Whenever life feels unfair or tiring, remember you will always have a home in your brother.\n\nHappy New Year 2027, Kinjal — Mero Pyari Bunu. Always keep shining. ❤️`;
+
+    let typeIdx = 0;
+    let typeStarted = false;
+
+    function startTypewriter() {
+      if (typeStarted) return;
+      typeStarted = true;
+      const el = document.getElementById('letterText');
+      el.innerHTML = '';
+
+      function typeChar() {
+        if (typeIdx < fullLetter.length) {
+          const ch = fullLetter[typeIdx] === '\n' ? '<br/>' : fullLetter[typeIdx];
+          el.innerHTML = el.innerHTML.replace('<span class="cursor-blink"></span>', '') + ch + '<span class="cursor-blink"></span>';
+          typeIdx++;
+          setTimeout(typeChar, fullLetter[typeIdx - 1] === '\n' ? 180 : 28);
+        } else {
+          const btn = document.getElementById('toFinaleBtn');
+          btn.classList.remove('opacity-40', 'pointer-events-none');
+        }
+      }
+      typeChar();
+    }
+
+    // Reset experience for replay
+    function resetAll() {
+      holdProgress = 0;
+      circle.style.strokeDashoffset = circumference;
+      holdStatus.textContent = "Press and hold the glowing heart for 2 seconds...";
+      goToStage(1);
+    }
+
+    // HTML5 Canvas: Stars + Floating Sky Lanterns + Fireworks
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, stars = [], lanterns = [], particles = [], autoFireworks = false;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.6 + 0.3,
+        a: Math.random() * Math.PI * 2,
+        s: Math.random() * 0.02 + 0.008
+      }));
+      lanterns = Array.from({ length: 12 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vy: Math.random() * 0.35 + 0.18,
+        drift: Math.random() * Math.PI * 2,
+        size: Math.random() * 7 + 7,
+        alpha: Math.random() * 0.35 + 0.18
+      }));
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnSparkles(x, y, count) {
+      const palette = ['#ffd166', '#ff8fab', '#fff3c4', '#c77dff', '#ffbe0b'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4.8 + 1.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.01,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: Math.random() * 3 + 1.2
+        });
+      }
+    }
+
+    function launchFirework() {
+      spawnSparkles(
+        Math.random() * W * 0.65 + W * 0.18,
+        Math.random() * H * 0.38 + H * 0.14,
+        46
+      );
+    }
+
+    setInterval(() => {
+      if (autoFireworks) launchFirework();
+    }, 1050);
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Twinkling stars
+      stars.forEach(st => {
+        st.a += st.s;
+        ctx.fillStyle = `rgba(255, 238, 200, ${0.22 + Math.sin(st.a) * 0.28})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Soft floating golden sky lanterns
+      lanterns.forEach(l => {
+        l.y -= l.vy;
+        l.drift += 0.012;
+        l.x += Math.sin(l.drift) * 0.25;
+        if (l.y < -30) {
+          l.y = H + 30;
+          l.x = Math.random() * W;
+        }
+        const grad = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.size * 1.8);
+        grad.addColorStop(0, `rgba(255, 209, 102, ${l.alpha})`);
+        grad.addColorStop(1, 'rgba(255, 143, 171, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, l.size * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Fireworks particles
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.048;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      resize();
+      animate();
+    };
+  </script>
+</body>
+</html>
